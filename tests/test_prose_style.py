@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from builders import build_inspection_context, build_parsed_document
 from docguard.config import load_docguard_configuration
 from docguard.constants import (
     DIAGNOSTIC_CODE_EXCESS_STRONG_EMPHASIS,
@@ -20,29 +21,6 @@ from docguard.prose_style import (
 )
 from docguard.rules import check_prose_style
 from docguard.runner import run_docguard_checks
-
-
-def build_parsed_document(markdown_text: str, document_path: str = "docs/sample.md"):
-    from docguard.markdown import parse_markdown_document
-
-    temporary_directory = Path(__file__).resolve().parent / "fixtures"
-    temporary_directory.mkdir(exist_ok=True)
-    absolute_path = temporary_directory / "sample.md"
-    absolute_path.write_text(markdown_text, encoding="utf-8")
-    return parse_markdown_document(absolute_path, document_path)
-
-
-def build_inspection_context(
-    markdown_text: str,
-    document_path: str = "docs/sample.md",
-) -> DocumentInspectionContext:
-    parsed_document = build_parsed_document(markdown_text, document_path)
-    return DocumentInspectionContext(
-        parsed_document=parsed_document,
-        document_type=None,
-        max_document_lines=400,
-        max_section_lines=120,
-    )
 
 
 def build_configuration(**overrides: object) -> DocguardConfiguration:
@@ -72,7 +50,9 @@ def test_count_strong_emphasis_pairs(line_text: str, expected_pair_count: int) -
     assert count_strong_emphasis_pairs(line_text) == expected_pair_count
 
 
-def test_code_fence_strong_emphasis_is_excluded_from_prose() -> None:
+def test_code_fence_strong_emphasis_is_excluded_from_prose(
+    temporary_project_directory: Path,
+) -> None:
     markdown_text = """# Title
 
 ```toml
@@ -81,37 +61,43 @@ ignore_globs = ["docs/archive/**"]
 
 Plain line.
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     prose_lines = extract_prose_lines(parsed_document)
     assert len(prose_lines) == 1
     assert count_strong_emphasis_pairs(prose_lines[0].line_text) == 0
 
 
-def test_table_row_strong_emphasis_is_excluded_from_prose() -> None:
+def test_table_row_strong_emphasis_is_excluded_from_prose(
+    temporary_project_directory: Path,
+) -> None:
     markdown_text = """# Title
 
 | Column | Value |
 | --- | --- |
 | default | **warnings print** |
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     prose_lines = extract_prose_lines(parsed_document)
     assert prose_lines == tuple()
 
 
-def test_glossary_term_line_is_excluded_from_prose() -> None:
+def test_glossary_term_line_is_excluded_from_prose(
+    temporary_project_directory: Path,
+) -> None:
     markdown_text = """# Title
 
 **Docguard**:
 A CLI-first tool.
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     prose_lines = extract_prose_lines(parsed_document)
     assert len(prose_lines) == 1
     assert prose_lines[0].line_text.startswith("A CLI-first tool.")
 
 
-def test_example_dialogue_section_is_excluded_from_prose() -> None:
+def test_example_dialogue_section_is_excluded_from_prose(
+    temporary_project_directory: Path,
+) -> None:
     markdown_text = """# Title
 
 Body without emphasis.
@@ -120,7 +106,7 @@ Body without emphasis.
 
 **Developer**: This uses **bold** words.
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     prose_lines = extract_prose_lines(parsed_document)
     assert len(prose_lines) == 1
     assert "Body without emphasis." in prose_lines[0].line_text
@@ -237,8 +223,13 @@ def test_allowed_prose_phrase_suppresses_parenthetical_punctuation() -> None:
     assert matched_patterns == tuple()
 
 
-def test_check_prose_style_reports_parenthetical_punctuation() -> None:
-    inspection_context = build_inspection_context("Release status (Alpha).\n")
+def test_check_prose_style_reports_parenthetical_punctuation(
+    temporary_project_directory: Path,
+) -> None:
+    inspection_context = build_inspection_context(
+        temporary_project_directory,
+        "Release status (Alpha).\n",
+    )
     configuration = build_configuration()
     diagnostics = check_prose_style(configuration, inspection_context)
     assert any(
@@ -247,17 +238,25 @@ def test_check_prose_style_reports_parenthetical_punctuation() -> None:
     )
 
 
-def test_check_prose_style_reports_excess_strong_emphasis() -> None:
-    inspection_context = build_inspection_context("Plain **bold** prose.\n")
+def test_check_prose_style_reports_excess_strong_emphasis(
+    temporary_project_directory: Path,
+) -> None:
+    inspection_context = build_inspection_context(
+        temporary_project_directory,
+        "Plain **bold** prose.\n",
+    )
     configuration = build_configuration(max_strong_emphasis_pairs=0)
     diagnostics = check_prose_style(configuration, inspection_context)
     assert len(diagnostics) == 1
     assert diagnostics[0].code == DIAGNOSTIC_CODE_EXCESS_STRONG_EMPHASIS
 
 
-def test_check_prose_style_reports_prohibited_pattern() -> None:
+def test_check_prose_style_reports_prohibited_pattern(
+    temporary_project_directory: Path,
+) -> None:
     inspection_context = build_inspection_context(
-        "This is easy to overlook during review.\n"
+        temporary_project_directory,
+        "This is easy to overlook during review.\n",
     )
     configuration = build_configuration()
     diagnostics = check_prose_style(configuration, inspection_context)

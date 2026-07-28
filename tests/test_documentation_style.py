@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from builders import build_inspection_context, build_parsed_document
 from docguard.config import ConfigurationError, load_docguard_configuration
 from docguard.constants import DIAGNOSTIC_CODE_FORBIDDEN_DOCUMENTATION_EXPRESSION
 from docguard.documentation_style import (
@@ -17,33 +18,9 @@ from docguard.documentation_style import (
     extract_documentation_style_inspection_targets,
     find_forbidden_documentation_expression_matches,
 )
-from docguard.models import DocguardConfiguration, DocumentInspectionContext, DocumentTypeConfiguration
+from docguard.models import DocguardConfiguration, DocumentTypeConfiguration
 from docguard.rules import check_documentation_style
 from docguard.runner import run_docguard_checks
-
-
-def build_parsed_document(markdown_text: str, document_path: str = "docs/sample.md"):
-    from docguard.markdown import parse_markdown_document
-
-    temporary_directory = Path(__file__).resolve().parent / "fixtures"
-    temporary_directory.mkdir(exist_ok=True)
-    absolute_path = temporary_directory / "sample.md"
-    absolute_path.write_text(markdown_text, encoding="utf-8")
-    return parse_markdown_document(absolute_path, document_path)
-
-
-def build_inspection_context(
-    markdown_text: str,
-    document_path: str = "docs/sample.md",
-    document_type: DocumentTypeConfiguration | None = None,
-) -> DocumentInspectionContext:
-    parsed_document = build_parsed_document(markdown_text, document_path)
-    return DocumentInspectionContext(
-        parsed_document=parsed_document,
-        document_type=document_type,
-        max_document_lines=400,
-        max_section_lines=120,
-    )
 
 
 def build_configuration(**overrides: object) -> DocguardConfiguration:
@@ -96,8 +73,12 @@ def test_ranked_expression_manifest_has_no_unclassified_entries() -> None:
         ("## 変更なし／追加\n", "heading parallel slash phrasing"),
     ],
 )
-def test_heading_patterns_are_detected(markdown_text: str, expected_label: str) -> None:
-    parsed_document = build_parsed_document(markdown_text)
+def test_heading_patterns_are_detected(
+    temporary_project_directory: Path,
+    markdown_text: str,
+    expected_label: str,
+) -> None:
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     assert len(inspection_targets) == 1
     matches = find_forbidden_documentation_expression_matches(
@@ -108,14 +89,14 @@ def test_heading_patterns_are_detected(markdown_text: str, expected_label: str) 
     assert any(match.rule.label == expected_label for match in matches)
 
 
-def test_table_header_labels_are_detected() -> None:
+def test_table_header_labels_are_detected(temporary_project_directory: Path) -> None:
     markdown_text = """# Title
 
 | 以前 | 現在 |
 | --- | --- |
 | old | new |
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     table_header_targets = [
         target
@@ -137,12 +118,14 @@ def write_pyproject(project_root: Path, contents: str) -> None:
     (project_root / "pyproject.toml").write_text(contents, encoding="utf-8")
 
 
-def test_prose_responsibility_prefix_is_detected() -> None:
+def test_prose_responsibility_prefix_is_detected(
+    temporary_project_directory: Path,
+) -> None:
     markdown_text = """# Title
 
 責務: GH 利用者が CLI を選べるようにする。
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     prose_targets = [
         target
@@ -161,12 +144,12 @@ def test_prose_responsibility_prefix_is_detected() -> None:
     )
 
 
-def test_body_em_dash_is_not_detected() -> None:
+def test_body_em_dash_is_not_detected(temporary_project_directory: Path) -> None:
     markdown_text = """# Title
 
 Entry points: same as other rules — `docguard`, `--format json`.
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     matches = find_forbidden_documentation_expression_matches(
         inspection_targets[0],
@@ -176,12 +159,14 @@ Entry points: same as other rules — `docguard`, `--format json`.
     assert matches == tuple()
 
 
-def test_candidate_phrases_are_not_detected_by_default() -> None:
+def test_candidate_phrases_are_not_detected_by_default(
+    temporary_project_directory: Path,
+) -> None:
     markdown_text = """# Title
 
 1 回では分からないケースがあります。
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     matches = find_forbidden_documentation_expression_matches(
         inspection_targets[0],
@@ -212,6 +197,7 @@ def test_candidate_phrases_are_not_detected_by_default() -> None:
     ],
 )
 def test_general_colloquial_phrases_are_detected(
+    temporary_project_directory: Path,
     line_text: str,
     expected_label: str,
 ) -> None:
@@ -219,7 +205,7 @@ def test_general_colloquial_phrases_are_detected(
 
 {line_text}
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     prose_targets = [
         target
@@ -234,12 +220,14 @@ def test_general_colloquial_phrases_are_detected(
     assert any(match.rule.label == expected_label for match in matches)
 
 
-def test_general_colloquial_phrases_do_not_match_inline_code() -> None:
+def test_general_colloquial_phrases_do_not_match_inline_code(
+    temporary_project_directory: Path,
+) -> None:
     markdown_text = """# Title
 
 Use `とりあえず` as a fixture token only.
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     prose_targets = [
         target
@@ -274,6 +262,7 @@ Use `とりあえず` as a fixture token only.
     ],
 )
 def test_chatgpt_style_forbidden_phrases_are_detected(
+    temporary_project_directory: Path,
     line_text: str,
     expected_label: str,
 ) -> None:
@@ -281,7 +270,7 @@ def test_chatgpt_style_forbidden_phrases_are_detected(
 
 {line_text}
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     prose_targets = [
         target
@@ -296,12 +285,14 @@ def test_chatgpt_style_forbidden_phrases_are_detected(
     assert any(match.rule.label == expected_label for match in matches)
 
 
-def test_allowed_documentation_style_phrase_suppresses_match() -> None:
+def test_allowed_documentation_style_phrase_suppresses_match(
+    temporary_project_directory: Path,
+) -> None:
     markdown_text = """# Title
 
 このリポジトリの構成を確認する。
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     matches = find_forbidden_documentation_expression_matches(
         inspection_targets[0],
@@ -311,13 +302,16 @@ def test_allowed_documentation_style_phrase_suppresses_match() -> None:
     assert matches == tuple()
 
 
-def test_typed_document_is_checked_for_documentation_style() -> None:
+def test_typed_document_is_checked_for_documentation_style(
+    temporary_project_directory: Path,
+) -> None:
     adr_document_type = DocumentTypeConfiguration(
         name="adr",
         glob_pattern="docs/adr/*.md",
         required_headings=("Status", "Context", "Decision", "Consequences"),
     )
     inspection_context = build_inspection_context(
+        temporary_project_directory,
         "## 主題 — 補足\n",
         document_path="docs/adr/0001-example.md",
         document_type=adr_document_type,
@@ -330,8 +324,13 @@ def test_typed_document_is_checked_for_documentation_style() -> None:
     )
 
 
-def test_check_documentation_style_reports_rank_in_message() -> None:
-    inspection_context = build_inspection_context("## 主題 — 補足\n")
+def test_check_documentation_style_reports_rank_in_message(
+    temporary_project_directory: Path,
+) -> None:
+    inspection_context = build_inspection_context(
+        temporary_project_directory,
+        "## 主題 — 補足\n",
+    )
     configuration = build_configuration()
     diagnostics = check_documentation_style(configuration, inspection_context)
     assert len(diagnostics) == 1
@@ -340,8 +339,13 @@ def test_check_documentation_style_reports_rank_in_message() -> None:
     assert diagnostics[0].location == "line 1"
 
 
-def test_candidates_include_every_match_reported_as_diagnostic() -> None:
-    inspection_context = build_inspection_context("この案は筋が良いです。\n")
+def test_candidates_include_every_match_reported_as_diagnostic(
+    temporary_project_directory: Path,
+) -> None:
+    inspection_context = build_inspection_context(
+        temporary_project_directory,
+        "この案は筋が良いです。\n",
+    )
     configuration = build_configuration()
 
     diagnostics = check_documentation_style(configuration, inspection_context)
@@ -389,7 +393,9 @@ paths = ["README.md", "docs"]
     )
 
 
-def test_example_dialogue_section_is_excluded_from_documentation_style() -> None:
+def test_example_dialogue_section_is_excluded_from_documentation_style(
+    temporary_project_directory: Path,
+) -> None:
     markdown_text = """# Title
 
 ## 主題 — 補足
@@ -398,7 +404,7 @@ def test_example_dialogue_section_is_excluded_from_documentation_style() -> None
 
 **Developer**: ## 主題 — 補足
 """
-    parsed_document = build_parsed_document(markdown_text)
+    parsed_document = build_parsed_document(temporary_project_directory, markdown_text)
     inspection_targets = extract_documentation_style_inspection_targets(parsed_document)
     assert len(inspection_targets) == 2
     assert all(
