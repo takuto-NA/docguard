@@ -39,3 +39,4 @@ Alternatives rejected:
 - Documentation refactors should consolidate canonical install, CLI, configuration, and exit-code guidance into one owner section.
 - Default heading duplicate scope was narrowed in [docs/adr/0010-duplicate-guidance-kind-scope.md](0010-duplicate-guidance-kind-scope.md).
 - Opt-in prose paragraph duplicate detection was added in [docs/adr/0011-duplicate-prose-paragraph-guidance.md](0011-duplicate-prose-paragraph-guidance.md).
+- Decision item 4 and the opt-in consequence above were superseded by the strict baseline: `DG-SPLIT002` is enabled by default as `error`. See [docs/adr/0014-strict-baseline-and-policy-relaxations.md](0014-strict-baseline-and-policy-relaxations.md).

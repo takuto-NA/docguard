@@ -41,3 +41,4 @@ Alternatives rejected:
 - ADR 0008 item 6 is superseded for emphasis and prohibited-pattern checks.
 - External adopters may see warnings on first run when `max_strong_emphasis_pairs = 0`; severity and limits are configurable.
 - Dogfood documentation removes decorative strong emphasis from prose outside tables and typed documents.
+- Decision item 2 and the first-run warning consequence above were superseded by the strict baseline: `DG-STYLE001` and `DG-STYLE002` run as `error` by default. See [docs/adr/0014-strict-baseline-and-policy-relaxations.md](0014-strict-baseline-and-policy-relaxations.md).

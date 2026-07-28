@@ -33,7 +33,7 @@ Alternatives rejected:
 
 ## Consequences
 
-- External users can install with `uv add docguard` or `pip install docguard`.
+- External users can install with `uv add docguard` or `pip install docguard` (superseded by `docguard-structure`; see the note below).
 - Contributors develop with `uv pip install -e ".[dev]"` and `uv run pytest`.
 - Release notes live in `CHANGELOG.md`; distribution milestones stay in `docs/release-readiness.md`.
 - First PyPI upload requires operator setup of PyPI Trusted Publishing outside the repository.

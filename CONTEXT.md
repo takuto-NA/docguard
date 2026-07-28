@@ -124,7 +124,7 @@ See [docs/adr/0015-forbidden-documentation-expressions.md](docs/adr/0015-forbidd
 ## Example dialogue
 
 **Developer**: This ADR is flagged as unreachable from index.
-**Maintainer**: That means no configured index file can reach it through relative Markdown links. Add it to `docs/adr/README.md` or link it from another reachable document.
+**Maintainer**: That means no configured index file can reach it through relative Markdown links. Link it from `README.md` or another reachable document.
 **Developer**: Is that the same as an orphan document?
 **Maintainer**: No. Orphan means nothing links to it. Unreachable means it is not on a path from an index file. A document can be unreachable without being an orphan if it is part of a linked cluster that is not connected to any index.
 **Developer**: Why would a hub document fail a check?

@@ -119,7 +119,11 @@ EXPECTED_REPOSITORY_INCOMING_LINKS = {
         {"README.md", "docs/adr/0008-pypi-alpha-distribution.md", "docs/release-readiness.md"}
     ),
     "docs/adr/0014-strict-baseline-and-policy-relaxations.md": frozenset(
-        {"README.md"}
+        {
+            "README.md",
+            "docs/adr/0009-duplicate-guidance-diagnostic.md",
+            "docs/adr/0012-prose-style-diagnostics.md",
+        }
     ),
     "docs/adr/0015-forbidden-documentation-expressions.md": frozenset(
         {
@@ -245,7 +249,11 @@ EXPECTED_REPOSITORY_OUTGOING_LINKS = {
         {"docs/adr/0013-pypi-distribution-name-docguard-structure.md"}
     ),
     "docs/adr/0009-duplicate-guidance-diagnostic.md": frozenset(
-        {"docs/adr/0010-duplicate-guidance-kind-scope.md", "docs/adr/0011-duplicate-prose-paragraph-guidance.md"}
+        {
+            "docs/adr/0010-duplicate-guidance-kind-scope.md",
+            "docs/adr/0011-duplicate-prose-paragraph-guidance.md",
+            "docs/adr/0014-strict-baseline-and-policy-relaxations.md",
+        }
     ),
     "docs/adr/0010-duplicate-guidance-kind-scope.md": frozenset(
         {
@@ -261,7 +269,10 @@ EXPECTED_REPOSITORY_OUTGOING_LINKS = {
         }
     ),
     "docs/adr/0012-prose-style-diagnostics.md": frozenset(
-        {"docs/adr/0015-forbidden-documentation-expressions.md"}
+        {
+            "docs/adr/0014-strict-baseline-and-policy-relaxations.md",
+            "docs/adr/0015-forbidden-documentation-expressions.md",
+        }
     ),
     "docs/adr/0013-pypi-distribution-name-docguard-structure.md": frozenset(
         {"docs/adr/0008-pypi-alpha-distribution.md", "docs/release-readiness.md"}

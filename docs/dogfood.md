@@ -85,7 +85,7 @@ Automated gate: `tests/test_document_responsibilities.py`.
 
 Phase 2 and Phase 3 opt-in rules can be enabled against the current documentation scope without mass failures; see the impact tables below.
 
-One-line summary: docguard checks repository Markdown structure in three phases; this repository dogfoods those rules, enforces a fixed document budget, and blocks document responsibility drift in tests.
+One-line summary: docguard checks repository Markdown structure across core rules, Phase 2, Phase 3, and duplicate guidance; this repository dogfoods those rules, enforces a fixed document budget, and blocks document responsibility drift in tests.
 
 ## Dogfood impact for Phase 2 rules
 
@@ -93,21 +93,15 @@ If Phase 2 rules were enabled in this repository today. Authoritative link count
 
 | Document | Incoming | Outgoing | Orphan candidate | Hub outgoing violation |
 |----------|----------|----------|------------------|------------------------|
-| `README.md` | none | 17 links | no (index excluded) | no |
-| `CONTEXT.md` | `README.md`, `docs/dogfood.md`, `docs/organization-rules.md`, `docs/structure-rules.md` | `docs/adr/0004-utf-8-markdown-encoding.md`, `docs/adr/0006-document-budget-dogfood-gate.md`, `docs/adr/0007-document-responsibility-drift-guard.md`, `docs/adr/0009-duplicate-guidance-diagnostic.md`, `docs/adr/0010-duplicate-guidance-kind-scope.md`, `docs/adr/0011-duplicate-prose-paragraph-guidance.md` | no | no (leaf) |
-| `docs/usage.md` | `README.md`, `docs/dogfood.md`, `docs/organization-rules.md`, `docs/release-readiness.md`, `docs/structure-rules.md` | `docs/organization-rules.md`, `docs/structure-rules.md`, `docs/dogfood.md`, `docs/adr/0004-utf-8-markdown-encoding.md`, `docs/adr/0006-document-budget-dogfood-gate.md` | no | no (leaf) |
-| `docs/organization-rules.md` | `README.md`, `docs/usage.md`, `docs/dogfood.md` | `CONTEXT.md`, `docs/adr/0003-organization-link-rules.md`, `docs/dogfood.md`, `docs/usage.md` | no | no (leaf) |
+| `README.md` | `docs/usage.md` | 22 links | no (index excluded) | no |
+| `CONTEXT.md` | `README.md`, `docs/dogfood.md`, `docs/organization-rules.md`, `docs/structure-rules.md` | `docs/adr/0004-utf-8-markdown-encoding.md`, `docs/adr/0006-document-budget-dogfood-gate.md`, `docs/adr/0007-document-responsibility-drift-guard.md`, `docs/adr/0009-duplicate-guidance-diagnostic.md`, `docs/adr/0010-duplicate-guidance-kind-scope.md`, `docs/adr/0011-duplicate-prose-paragraph-guidance.md`, `docs/adr/0012-prose-style-diagnostics.md`, `docs/adr/0015-forbidden-documentation-expressions.md` | no | no (leaf) |
+| `docs/usage.md` | `README.md`, `docs/dogfood.md`, `docs/organization-rules.md`, `docs/prose-style-rules.md`, `docs/release-readiness.md`, `docs/structure-rules.md` | `README.md`, `docs/adr/0004-utf-8-markdown-encoding.md`, `docs/adr/0006-document-budget-dogfood-gate.md`, `docs/dogfood.md`, `docs/organization-rules.md`, `docs/prose-style-rules.md`, `docs/structure-rules.md` | no | no (leaf) |
+| `docs/organization-rules.md` | `README.md`, `docs/dogfood.md`, `docs/usage.md` | `CONTEXT.md`, `docs/adr/0003-organization-link-rules.md`, `docs/dogfood.md`, `docs/usage.md` | no | no (leaf) |
 | `docs/structure-rules.md` | `README.md`, `docs/adr/0010-duplicate-guidance-kind-scope.md`, `docs/adr/0011-duplicate-prose-paragraph-guidance.md`, `docs/dogfood.md`, `docs/usage.md` | `CONTEXT.md`, `docs/adr/0005-phase3-structure-diagnostics.md`, `docs/adr/0009-duplicate-guidance-diagnostic.md`, `docs/adr/0010-duplicate-guidance-kind-scope.md`, `docs/adr/0011-duplicate-prose-paragraph-guidance.md`, `docs/dogfood.md`, `docs/usage.md` | no | no (leaf) |
-| `docs/dogfood.md` | `README.md`, `docs/adr/0007-document-responsibility-drift-guard.md`, `docs/organization-rules.md`, `docs/release-readiness.md`, `docs/structure-rules.md`, `docs/usage.md` | `CONTEXT.md`, `docs/organization-rules.md`, `docs/structure-rules.md`, `docs/adr/0006-document-budget-dogfood-gate.md`, `docs/adr/0007-document-responsibility-drift-guard.md`, `docs/adr/0011-duplicate-prose-paragraph-guidance.md`, `docs/release-readiness.md`, `docs/usage.md` | no | no (leaf) |
-| `docs/release-readiness.md` | `README.md`, `docs/dogfood.md` | `docs/adr/0007-document-responsibility-drift-guard.md`, `docs/dogfood.md`, `docs/usage.md` | no | no (leaf) |
-| `docs/adr/0001-cli-first-docguard.md` | `README.md` | none | no | no (leaf) |
-| `docs/adr/0002-structured-diagnostics-and-strict-config.md` | `README.md`, `docs/adr/0004-utf-8-markdown-encoding.md` | none | no | no (leaf) |
-| `docs/adr/0003-organization-link-rules.md` | `README.md`, `docs/organization-rules.md` | none | no | no (leaf) |
-| `docs/adr/0004-utf-8-markdown-encoding.md` | `README.md`, `CONTEXT.md`, `docs/usage.md` | `docs/adr/0002-structured-diagnostics-and-strict-config.md` | no | no (leaf) |
-| `docs/adr/0005-phase3-structure-diagnostics.md` | `README.md`, `docs/structure-rules.md` | none | no | no (leaf) |
-| `docs/adr/0006-document-budget-dogfood-gate.md` | `README.md`, `CONTEXT.md`, `docs/dogfood.md`, `docs/usage.md` | none | no | no (leaf) |
-| `docs/adr/0007-document-responsibility-drift-guard.md` | `README.md`, `CONTEXT.md`, `docs/dogfood.md`, `docs/release-readiness.md` | `docs/dogfood.md` | no | no (leaf) |
-| `docs/adr/0011-duplicate-prose-paragraph-guidance.md` | `README.md`, `CONTEXT.md`, `docs/adr/0009-duplicate-guidance-diagnostic.md`, `docs/dogfood.md`, `docs/structure-rules.md` | `docs/adr/0009-duplicate-guidance-diagnostic.md`, `docs/adr/0010-duplicate-guidance-kind-scope.md`, `docs/structure-rules.md` | no | no (leaf) |
+| `docs/prose-style-rules.md` | `README.md`, `docs/dogfood.md`, `docs/usage.md` | `docs/adr/0012-prose-style-diagnostics.md`, `docs/adr/0015-forbidden-documentation-expressions.md`, `docs/dogfood.md`, `docs/usage.md` | no | no (leaf) |
+| `docs/dogfood.md` | `README.md`, `docs/adr/0007-document-responsibility-drift-guard.md`, `docs/organization-rules.md`, `docs/prose-style-rules.md`, `docs/release-readiness.md`, `docs/structure-rules.md`, `docs/usage.md` | `CONTEXT.md`, `docs/adr/0006-document-budget-dogfood-gate.md`, `docs/adr/0007-document-responsibility-drift-guard.md`, `docs/adr/0011-duplicate-prose-paragraph-guidance.md`, `docs/organization-rules.md`, `docs/prose-style-rules.md`, `docs/release-readiness.md`, `docs/structure-rules.md`, `docs/usage.md` | no | no (leaf) |
+| `docs/release-readiness.md` | `README.md`, `docs/adr/0013-pypi-distribution-name-docguard-structure.md`, `docs/dogfood.md` | `docs/adr/0007-document-responsibility-drift-guard.md`, `docs/adr/0008-pypi-alpha-distribution.md`, `docs/adr/0013-pypi-distribution-name-docguard-structure.md`, `docs/dogfood.md`, `docs/usage.md` | no | no (leaf) |
+| `docs/adr/*.md` | every ADR is linked from `README.md`; exact per-ADR link sets live in `tests/test_phase2_readiness.py` | varies per ADR; exact sets live in `tests/test_phase2_readiness.py` | no | no (leaf) |
 
 Expected candidate counts: 0 orphan, 0 hub outgoing violations.
 
