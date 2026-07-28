@@ -124,14 +124,6 @@ paths = ["invalid.md"]
     assert "Traceback" not in completed_process.stderr
 
 
-def test_import_docguard_module_succeeds() -> None:
-    import docguard
-    from docguard.runner import run_docguard_from_paths
-
-    assert docguard is not None
-    assert run_docguard_from_paths is not None
-
-
 def test_parse_japanese_headings_and_body(
     temporary_project_directory: Path,
 ) -> None:

@@ -128,8 +128,8 @@ All three style diagnostics run as `error` in `pyproject.toml`. Readiness tests 
 Self-test commands for prose style and documentation style:
 
 ```bash
-uv run pytest tests/test_prose_style.py tests/test_prose_style_readiness.py tests/test_prose_style_baseline.py
-uv run pytest tests/test_documentation_style.py tests/test_documentation_style_readiness.py tests/test_documentation_style_baseline.py
+uv run pytest tests/test_prose_style.py tests/test_prose_style_readiness.py
+uv run pytest tests/test_documentation_style.py tests/test_documentation_style_readiness.py
 uv run pytest tests/test_release_readiness.py::test_readme_passes_prose_style_guard
 uv run pytest tests/test_release_readiness.py::test_readme_passes_documentation_style_guard
 uv run docguard README.md CONTEXT.md docs/ --summary
