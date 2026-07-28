@@ -12,9 +12,6 @@ from docguard.rules import (
     collect_mixed_role_candidates,
 )
 
-MAXIMUM_MIXED_ROLE_CANDIDATES = 0
-MAXIMUM_HEADING_SKIP_VIOLATIONS = 0
-
 EXPECTED_MIXED_ROLE_CANDIDATES = frozenset()
 EXPECTED_HEADING_SKIP_VIOLATIONS = frozenset()
 
@@ -60,18 +57,3 @@ def test_repository_heading_skip_violations_match_adr_expectations() -> None:
     )
 
     assert heading_skip_violations == EXPECTED_HEADING_SKIP_VIOLATIONS
-
-
-def test_enabling_phase3_rules_would_not_mass_fail_dogfood() -> None:
-    phase3_configuration, document_contexts = load_repository_phase3_contexts()
-    mixed_role_candidates = collect_mixed_role_candidates(
-        phase3_configuration,
-        document_contexts,
-    )
-    heading_skip_violations = collect_heading_skip_violations(
-        phase3_configuration,
-        document_contexts,
-    )
-
-    assert len(mixed_role_candidates) <= MAXIMUM_MIXED_ROLE_CANDIDATES
-    assert len(heading_skip_violations) <= MAXIMUM_HEADING_SKIP_VIOLATIONS

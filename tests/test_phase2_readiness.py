@@ -13,9 +13,6 @@ from docguard.graph import (
     resolve_hub_document_paths,
 )
 
-MAXIMUM_ORPHAN_CANDIDATES = 0
-MAXIMUM_HUB_OUTGOING_VIOLATIONS = 0
-
 EXPECTED_REPOSITORY_INCOMING_LINKS = {
     "README.md": frozenset({"docs/usage.md"}),
     "CONTEXT.md": frozenset(
@@ -343,22 +340,3 @@ def test_repository_hub_violations_match_adr_expectations() -> None:
     )
 
     assert hub_outgoing_violations == EXPECTED_HUB_OUTGOING_VIOLATIONS
-
-
-def test_enabling_phase2_rules_would_not_mass_fail_dogfood() -> None:
-    configuration, document_graph = load_repository_document_graph()
-    orphan_candidates = collect_orphan_candidates(
-        document_graph,
-        excluded_index_paths=frozenset(configuration.index_files),
-    )
-    hub_document_paths = resolve_hub_document_paths(
-        document_graph,
-        index_file_paths=frozenset(configuration.index_files),
-    )
-    hub_outgoing_violations = collect_hub_outgoing_violations(
-        document_graph,
-        hub_document_paths,
-    )
-
-    assert len(orphan_candidates) <= MAXIMUM_ORPHAN_CANDIDATES
-    assert len(hub_outgoing_violations) <= MAXIMUM_HUB_OUTGOING_VIOLATIONS
