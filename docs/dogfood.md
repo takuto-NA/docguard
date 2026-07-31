@@ -8,7 +8,7 @@ Two audiences, one dogfood setup:
 
 | Audience | What is available now |
 |----------|----------------------|
-| **Tool users** | Twelve diagnostics across core (including prose style), Phase 2 (links between files), Phase 3 (structure inside each file), and duplicate guidance. Same CLI, JSON, and pytest entry points as any project. |
+| **Tool users** | Fourteen diagnostics across core (including prose style), Phase 2 (links between files), Phase 3 (structure inside each file), and duplicate guidance. Same CLI, JSON, and pytest entry points as any project. |
 | **Maintainers of this documentation** | A fixed document budget, split pages by role, document responsibility boundaries, and automated gates that block config workarounds for size or document responsibility drift. |
 
 ### Tool capabilities

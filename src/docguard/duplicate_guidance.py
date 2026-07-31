@@ -62,7 +62,8 @@ def compile_allowed_duplicate_patterns(
         except re.error as error:
             raise ValueError(
                 "allowed_duplicate_patterns["
-                f"{pattern_index}] is not a valid regular expression: {raw_pattern}"
+                f"{pattern_index}] is not a valid regular expression: "
+                f"{raw_pattern}: {error}"
             ) from error
     return tuple(compiled_patterns)
 

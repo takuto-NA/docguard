@@ -111,7 +111,7 @@ def load_configuration_file(config_path: Path) -> dict[str, Any]:
             parsed_toml = tomllib.load(configuration_file)
     except tomllib.TOMLDecodeError as error:
         raise ConfigurationError(
-            f"Invalid TOML in configuration file: {config_path}"
+            f"Invalid TOML in configuration file: {config_path}: {error}"
         ) from error
     tool_section = parsed_toml.get("tool")
     if not isinstance(tool_section, dict):
@@ -185,7 +185,8 @@ def validate_extra_prohibited_prose_patterns(
             re.compile(pattern_text, re.IGNORECASE)
         except re.error as error:
             raise ConfigurationError(
-                f"Invalid extra_prohibited_prose_patterns regex: {pattern_text}"
+                "Invalid extra_prohibited_prose_patterns regex: "
+                f"{pattern_text}: {error}"
             ) from error
 
 
@@ -198,7 +199,7 @@ def validate_extra_prohibited_documentation_style_patterns(
         except re.error as error:
             raise ConfigurationError(
                 "Invalid extra_prohibited_documentation_style_patterns regex: "
-                f"{pattern_text}"
+                f"{pattern_text}: {error}"
             ) from error
 
 
@@ -262,7 +263,8 @@ def validate_allowed_duplicate_patterns(
         except re.error as error:
             raise ConfigurationError(
                 "allowed_duplicate_patterns["
-                f"{pattern_index}] is not a valid regular expression: {raw_pattern}"
+                f"{pattern_index}] is not a valid regular expression: "
+                f"{raw_pattern}: {error}"
             ) from error
 
 
