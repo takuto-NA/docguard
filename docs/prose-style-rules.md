@@ -123,7 +123,7 @@ Rewrite the sentence in neutral documentation voice without parenthetical asides
 
 ## In this repository
 
-All three style diagnostics run as `error` in `pyproject.toml`. Readiness tests expect 0 prose style and documentation style candidates across the dogfood scope. The PyPI README gate reuses the same core through `tests/test_release_readiness.py`.
+All three style diagnostics use strict-baseline severity `error`. This repository does not set `[tool.docguard.severity]` overrides. Readiness tests expect 0 prose style and documentation style candidates across the dogfood scope. The PyPI README gate reuses the same core through `tests/test_release_readiness.py`.
 
 Self-test commands for prose style and documentation style:
 

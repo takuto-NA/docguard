@@ -33,14 +33,14 @@ uv add --upgrade docguard-structure
 uv run docguard --summary
 ```
 
-To pin the 0.3 series explicitly:
+To pin an exact release:
 
 ```bash
-uv add "docguard-structure==0.3.0"
+uv add "docguard-structure==0.4.0"
 uv run docguard --summary
 ```
 
-Docguard 0.3.0 is a breaking Alpha update. If the check exits with code `2`, first verify that `README.md` is in scope when index reachability is enabled, and move any looser settings such as severity downgrades or larger line limits into `[[tool.docguard.relaxations]]` with a reason.
+Upgrading from 0.2.x across the 0.3.0 strict-baseline break can exit with code `2`. First verify that `README.md` is in scope when index reachability is enabled, and move any looser settings such as severity downgrades or larger line limits into `[[tool.docguard.relaxations]]` with a reason.
 
 ### Install from Git
 
@@ -234,10 +234,6 @@ Use exit code `1` for diagnostic failures and `2` for configuration failures. Se
 ## Unicode and UTF-8 support
 
 Docguard reads Markdown as UTF-8 with optional BOM. Japanese headings, paths, and configuration values are supported; non-UTF-8 files fail during discovery with exit code `2`. Non-ASCII split suggestions fall back to `section-{line_number}` when a Latin slug cannot be generated. See [ADR 0004](adr/0004-utf-8-markdown-encoding.md); coverage lives in `tests/test_unicode_support.py`.
-
-## Phase 1.5 UX and reliability
-
-Reliability details: output flag combinations live in [Output modes](#output-modes), exit code meanings live in [Use predictable CI exit codes](#use-predictable-ci-exit-codes), `--docguard-only` runs only docguard pytest items, JSON includes `checked_document_count`, and `--verbose` takes precedence over `--summary`.
 
 ## Configuration
 

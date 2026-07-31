@@ -10,10 +10,7 @@ from docguard.constants import (
     DIAGNOSTIC_CODE_PROHIBITED_PROSE_PATTERN,
 )
 from docguard.discovery import discover_documents
-from docguard.prose_style import (
-    ProseStyleViolationKind,
-    collect_prose_style_candidates as collect_core_prose_style_candidates,
-)
+from docguard.prose_style import ProseStyleViolationKind
 from docguard.rules import check_prose_style, collect_prose_style_candidates
 from docguard.runner import run_docguard_checks
 
@@ -83,13 +80,3 @@ def test_check_prose_style_returns_no_diagnostics_for_repository_documents() -> 
     for inspection_context in document_contexts:
         diagnostics.extend(check_prose_style(configuration, inspection_context))
     assert diagnostics == []
-
-
-def test_rules_collect_prose_style_candidates_matches_core() -> None:
-    configuration, document_contexts = load_repository_prose_style_contexts()
-    core_candidates = collect_core_prose_style_candidates(
-        configuration,
-        document_contexts,
-    )
-    rules_candidates = collect_prose_style_candidates(configuration, document_contexts)
-    assert core_candidates == rules_candidates

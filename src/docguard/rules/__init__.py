@@ -1,4 +1,4 @@
-"""Rule implementations for docguard MVP diagnostics."""
+"""Rule implementations for docguard diagnostics."""
 
 from __future__ import annotations
 

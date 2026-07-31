@@ -23,7 +23,6 @@ PYTEST_HEADING = "## Run the same checks through pytest"
 OUTPUT_MODES_HEADING = "## Output modes"
 EXIT_CODES_HEADING = "## Use predictable CI exit codes"
 UNICODE_HEADING = "## Unicode and UTF-8 support"
-PHASE_15_HEADING = "## Phase 1.5 UX and reliability"
 CONFIGURATION_HEADING = "## Configuration"
 
 FULL_CONFIGURATION_MARKER = 'paths = ["README.md", "CONTEXT.md", "docs"]'
@@ -43,10 +42,8 @@ OUTPUT_MODE_FLAG_RULES_OWNED_BY_OUTPUT_MODES_SECTION = (
     "`--verbose` cannot be used with `--format json`",
 )
 
-PHASE_15_FORBIDDEN_EXIT_CODE_EXPLANATIONS = (
-    "invalid configuration is rejected before scanning",
-    "non-UTF-8 Markdown files fail during discovery",
-    "missing, out-of-project, or non-Markdown explicit CLI paths exit with code `2`",
+PINNED_RELEASE_INSTALL_PATTERN = re.compile(
+    r'uv add "docguard-structure==\d+\.\d+\.\d+"',
 )
 
 
@@ -166,10 +163,11 @@ def test_install_section_documents_existing_uv_update() -> None:
         install_section,
         ("uv add --upgrade docguard-structure", "uv run docguard --summary"),
     ) == 1
+    assert PINNED_RELEASE_INSTALL_PATTERN.search(install_section) is not None
     assert count_fenced_blocks_containing_all_markers(
         install_section,
-        ('uv add "docguard-structure==0.3.0"', "uv run docguard --summary"),
-    ) == 1
+        ("uv run docguard --summary",),
+    ) >= 1
     assert "[[tool.docguard.relaxations]]" in install_section
 
 
@@ -221,7 +219,7 @@ def test_usage_has_one_canonical_cli_block_and_one_pytest_block() -> None:
     unicode_section = extract_section_between_headings(
         usage_text,
         UNICODE_HEADING,
-        PHASE_15_HEADING,
+        CONFIGURATION_HEADING,
     )
 
     assert count_fenced_blocks_containing_all_markers(
@@ -271,7 +269,7 @@ def test_usage_has_one_full_configuration_example() -> None:
     assert "[[tool.docguard.document_types]]" in configuration_section
 
 
-def test_phase_15_links_to_output_modes_and_exit_codes_instead_of_repeating_them() -> None:
+def test_output_modes_and_exit_codes_own_flag_and_configuration_rules() -> None:
     usage_text = read_usage_text()
     output_modes_section = extract_section_between_headings(
         usage_text,
@@ -283,20 +281,8 @@ def test_phase_15_links_to_output_modes_and_exit_codes_instead_of_repeating_them
         EXIT_CODES_HEADING,
         "## Add docguard to CI",
     )
-    phase_15_section = extract_section_between_headings(
-        usage_text,
-        PHASE_15_HEADING,
-        CONFIGURATION_HEADING,
-    )
 
     for output_mode_flag_rule in OUTPUT_MODE_FLAG_RULES_OWNED_BY_OUTPUT_MODES_SECTION:
         assert output_mode_flag_rule in output_modes_section
-        assert output_mode_flag_rule not in phase_15_section
-
-    assert "[Output modes](#output-modes)" in phase_15_section
-    assert "[Use predictable CI exit codes](#use-predictable-ci-exit-codes)" in phase_15_section
-
-    for forbidden_exit_code_explanation in PHASE_15_FORBIDDEN_EXIT_CODE_EXPLANATIONS:
-        assert forbidden_exit_code_explanation not in phase_15_section
 
     assert "Invalid `[tool.docguard]` configuration" in exit_codes_section

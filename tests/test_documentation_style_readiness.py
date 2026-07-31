@@ -7,13 +7,10 @@ from pathlib import Path
 from docguard.config import find_project_root, load_docguard_configuration
 from docguard.constants import DIAGNOSTIC_CODE_FORBIDDEN_DOCUMENTATION_EXPRESSION
 from docguard.discovery import discover_documents
-from docguard.documentation_style import (
-    DocumentationStyleViolationKind,
-    collect_documentation_style_candidates,
-)
+from docguard.documentation_style import DocumentationStyleViolationKind
 from docguard.rules import (
     check_documentation_style,
-    collect_documentation_style_candidates as collect_rules_documentation_style_candidates,
+    collect_documentation_style_candidates,
 )
 from docguard.runner import run_docguard_checks
 
@@ -70,13 +67,3 @@ def test_check_documentation_style_returns_no_diagnostics_for_repository_documen
     for inspection_context in document_contexts:
         diagnostics.extend(check_documentation_style(configuration, inspection_context))
     assert diagnostics == []
-
-
-def test_rules_collect_documentation_style_candidates_matches_core() -> None:
-    configuration, document_contexts = load_repository_documentation_style_contexts()
-    core_candidates = collect_documentation_style_candidates(configuration, document_contexts)
-    rules_candidates = collect_rules_documentation_style_candidates(
-        configuration,
-        document_contexts,
-    )
-    assert core_candidates == rules_candidates
